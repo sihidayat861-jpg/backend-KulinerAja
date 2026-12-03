@@ -6,8 +6,8 @@
   "author": "",
   "type": "commonjs",
   "main": "index.js",
-  "scripts": {
-    "dev": "tsx watch src/index.ts",
+"scripts": {
+  "build": "node node_modules/typescript/bin/tsc",
     "build": "tsc",
     "start": "node dist/app.js"
   },
