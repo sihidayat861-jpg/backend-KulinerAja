@@ -530,6 +530,7 @@ app.use((_req: Request, res: Response) => {
   res.status(404).json({ message: "Endpoint tidak ditemukan" });
 });
 
+
 // Error handler global -> JSON, bukan HTML
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
   console.error(err);
