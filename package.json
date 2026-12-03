@@ -6,9 +6,9 @@
   "author": "",
   "type": "commonjs",
   "main": "index.js",
-"scripts": {
-  "build": "node node_modules/typescript/bin/tsc",
-    "build": "tsc",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "node node_modules/typescript/bin/tsc",
     "start": "node dist/app.js"
   },
   "dependencies": {
