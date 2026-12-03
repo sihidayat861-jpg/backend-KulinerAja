@@ -28,7 +28,7 @@ const upload = multer({
   },
 });
 
-// Middleware upload yang selalu membalas JSON saat error
+
 function uploadFoto(req: Request, res: Response, next: NextFunction) {
   upload.single("foto")(req, res, (err: any) => {
     if (err instanceof multer.MulterError) {
@@ -58,7 +58,7 @@ function uploadKeCloudinary(buffer: Buffer): Promise<string> {
   });
 }
 
-// ================= SCHEMA =================
+
 const registerSchema = z.object({
   nama: z.string().min(3),
   email: z.string().email(),
@@ -86,7 +86,7 @@ const pesananSchema = z.object({
   metode: z.enum(["COD", "Transfer", "E-Wallet"]),
 });
 
-// ================= HEALTH CHECK =================
+
 app.get("/", (_req: Request, res: Response) => {
   res.json({ message: "API KulinerAja berjalan" });
 });
@@ -101,7 +101,7 @@ app.get("/api/health", async (_req: Request, res: Response) => {
   }
 });
 
-// ================= AUTH =================
+
 app.post("/api/register", async (req: Request, res: Response) => {
   const result = registerSchema.safeParse(req.body);
 
@@ -169,7 +169,7 @@ app.post("/api/login", async (req: Request, res: Response) => {
   }
 });
 
-// ================= TOKO =================
+
 app.post(
   "/api/tambahtoko",
   penjualOnly,
@@ -209,7 +209,6 @@ app.post(
   },
 );
 
-// Daftar semua toko (pembeli & penjual)
 app.get("/api/toko", authOnly, async (_req: Request, res: Response) => {
   try {
     const [rows]: any = await pool.execute(
@@ -225,7 +224,7 @@ app.get("/api/toko", authOnly, async (_req: Request, res: Response) => {
   }
 });
 
-// Toko milik penjual yang sedang login
+
 app.get("/api/toko/saya", penjualOnly, async (req: Request, res: Response) => {
   try {
     const userId = (req as any).user.id;
@@ -249,7 +248,7 @@ app.get("/api/toko/saya", penjualOnly, async (req: Request, res: Response) => {
   }
 });
 
-// Produk dari satu toko (pembeli & penjual)
+
 app.get("/api/toko/:id/produk", authOnly, async (req: Request, res: Response) => {
   try {
     const [tokoRows]: any = await pool.execute(
@@ -284,7 +283,7 @@ app.get("/api/toko/:id/produk", authOnly, async (req: Request, res: Response) =>
   }
 });
 
-// ================= PRODUK =================
+
 app.post("/api/produk", penjualOnly, async (req: Request, res: Response) => {
   const result = produkSchema.safeParse(req.body);
 
@@ -314,7 +313,7 @@ app.post("/api/produk", penjualOnly, async (req: Request, res: Response) => {
   }
 });
 
-// Semua produk (semua penjual)
+
 app.get("/api/produk", authOnly, async (_req: Request, res: Response) => {
   try {
     const [rows]: any = await pool.execute(
@@ -331,7 +330,7 @@ app.get("/api/produk", authOnly, async (_req: Request, res: Response) => {
   }
 });
 
-// Produk milik penjual yang sedang login
+
 app.get("/api/produk/saya", penjualOnly, async (req: Request, res: Response) => {
   try {
     const userId = (req as any).user.id;
@@ -406,8 +405,7 @@ app.put("/api/produk/:id", penjualOnly, async (req: Request, res: Response) => {
   }
 });
 
-// ================= PESANAN =================
-// Buat pesanan + pembayaran (khusus pembeli)
+
 app.post("/api/pesanan", authOnly, async (req: Request, res: Response) => {
   const user = (req as any).user;
 
@@ -429,8 +427,6 @@ app.post("/api/pesanan", authOnly, async (req: Request, res: Response) => {
 
   try {
     await conn.beginTransaction();
-
-    // Kunci baris produk supaya stok tidak bentrok antar pembeli
     const [produkRows]: any = await conn.execute(
       "SELECT id, id_penjual, harga, stok FROM produk WHERE id = ? FOR UPDATE",
       [id_produk],
@@ -460,7 +456,7 @@ app.post("/api/pesanan", authOnly, async (req: Request, res: Response) => {
         .json({ message: "Toko untuk produk ini tidak ditemukan" });
     }
 
-    // Total dihitung di server, bukan dari Flutter
+
     const total = produk.harga * jumlah;
 
     const [pesan] = await conn.execute<ResultSetHeader>(
@@ -494,7 +490,7 @@ app.post("/api/pesanan", authOnly, async (req: Request, res: Response) => {
   }
 });
 
-// Konfirmasi pembayaran (simulasi) oleh pembeli pemilik pesanan
+
 app.put("/api/pesanan/:id/bayar", authOnly, async (req: Request, res: Response) => {
   try {
     const userId = (req as any).user.id;
@@ -524,23 +520,23 @@ app.put("/api/pesanan/:id/bayar", authOnly, async (req: Request, res: Response) 
   }
 });
 
-// ================= FALLBACK =================
-// Route tidak ditemukan -> JSON, bukan HTML
+
+
 app.use((_req: Request, res: Response) => {
   res.status(404).json({ message: "Endpoint tidak ditemukan" });
 });
 
 
-// Error handler global -> JSON, bukan HTML
+
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
   console.error(err);
   res.status(500).json({ message: err.message || "Terjadi kesalahan server" });
 });
 
-// Vercel memakai export ini
+
 export default app;
 
-// Jalankan server hanya di lokal (di Vercel tidak perlu)
+
 if (!process.env.VERCEL) {
   const PORT = Number(process.env.PORT) || 3000;
   app.listen(PORT, () => {
