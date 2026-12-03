@@ -86,6 +86,21 @@ const pesananSchema = z.object({
   metode: z.enum(["COD", "Transfer", "E-Wallet"]),
 });
 
+// ================= HEALTH CHECK =================
+app.get("/", (_req: Request, res: Response) => {
+  res.json({ message: "API KulinerAja berjalan" });
+});
+
+app.get("/api/health", async (_req: Request, res: Response) => {
+  try {
+    await pool.query("SELECT 1");
+    res.json({ message: "Server dan database OK" });
+  } catch (err: any) {
+    console.error(err);
+    res.status(500).json({ message: "Database error", kode: err.code });
+  }
+});
+
 // ================= AUTH =================
 app.post("/api/register", async (req: Request, res: Response) => {
   const result = registerSchema.safeParse(req.body);
